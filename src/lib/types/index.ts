@@ -29,6 +29,56 @@ export interface AccountSettings {
   timezone: string;
   digestHour: number;
   reminderIntervals: number[];
+  notificationEmail?: string;
+  emailRemindersEnabled?: boolean;
+  dailyDigestEnabled?: boolean;
+}
+
+export type EventType = "birthday" | "anniversary";
+export type ReminderStatus = "pending" | "sent" | "dismissed";
+
+export interface RipEvent {
+  id: string;
+  accountId: string;
+  contactId: string;
+  type: EventType;
+  month: number;
+  day: number;
+  recurrence: "yearly";
+  reminderIntervals: number[];
+  contactName: string;
+}
+
+export interface Reminder {
+  id: string;
+  accountId: string;
+  eventId: string;
+  contactId: string;
+  type: EventType;
+  contactName: string;
+  eventDate: string;
+  daysBefore: number;
+  dueAt: string;
+  status: ReminderStatus;
+  channels: string[];
+}
+
+export interface DigestItem {
+  contactId: string;
+  contactName: string;
+  type: "birthday" | "anniversary" | "outreach";
+  daysUntil: number;
+  date?: string;
+  message: string;
+}
+
+export interface DailyDigest {
+  accountId: string;
+  date: string;
+  birthdays: DigestItem[];
+  anniversaries: DigestItem[];
+  suggestedOutreach: DigestItem[];
+  generatedAt: string;
 }
 
 export interface RipAccount {

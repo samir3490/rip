@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { requireAuth, requireAccountAccess } from "@/lib/auth/account-access";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { contactCreateSchema } from "@/lib/validation/contact";
-import type { Contact, RelationshipType } from "@/lib/types";
+import { syncContactEventsAndReminders } from "@/lib/reminders/sync";
+import type { Contact, RelationshipType, AccountSettings } from "@/lib/types";
 
 type RouteParams = { params: Promise<{ id: string }> };
 
@@ -87,6 +88,9 @@ export async function POST(request: Request, { params }: RouteParams) {
     };
 
     await ref.set(contact);
+
+    const settings = (account.settings || {}) as AccountSettings;
+    await syncContactEventsAndReminders(db, accountId, ref.id, { id: ref.id, ...contact } as Contact, settings);
 
     return NextResponse.json({ id: ref.id, ...contact });
   } catch (e) {

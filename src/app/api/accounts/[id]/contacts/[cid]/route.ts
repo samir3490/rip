@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { requireAuth, requireAccountAccess, requireAccountWrite } from "@/lib/auth/account-access";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { contactUpdateSchema } from "@/lib/validation/contact";
+import { syncContactEventsAndReminders, removeContactEventsAndReminders } from "@/lib/reminders/sync";
+import type { Contact, AccountSettings } from "@/lib/types";
 
 type RouteParams = { params: Promise<{ id: string; cid: string }> };
 
@@ -36,7 +38,8 @@ export async function PATCH(request: Request, { params }: RouteParams) {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     }
 
-    const ref = getAdminDb().doc(`ripAccounts/${accountId}/contacts/${cid}`);
+    const db = getAdminDb();
+    const ref = db.doc(`ripAccounts/${accountId}/contacts/${cid}`);
     const snap = await ref.get();
     if (!snap.exists) {
       return NextResponse.json({ error: "Contact not found" }, { status: 404 });
@@ -45,7 +48,12 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     const updates = { ...parsed.data, updatedAt: new Date().toISOString() };
     await ref.update(updates);
 
-    return NextResponse.json({ id: cid, ...snap.data(), ...updates });
+    const merged = { id: cid, ...snap.data(), ...updates } as Contact;
+    const accountSnap = await db.doc(`ripAccounts/${accountId}`).get();
+    const settings = (accountSnap.data()?.settings || {}) as AccountSettings;
+    await syncContactEventsAndReminders(db, accountId, cid, merged, settings);
+
+    return NextResponse.json(merged);
   } catch (e) {
     const message = e instanceof Error ? e.message : "Failed to update contact";
     const status = message === "Unauthorized" ? 401 : message === "Forbidden" ? 403 : 500;
@@ -59,12 +67,14 @@ export async function DELETE(_request: Request, { params }: RouteParams) {
     const { id: accountId, cid } = await params;
     await requireAccountWrite(accountId, user.uid);
 
-    const ref = getAdminDb().doc(`ripAccounts/${accountId}/contacts/${cid}`);
+    const db = getAdminDb();
+    const ref = db.doc(`ripAccounts/${accountId}/contacts/${cid}`);
     const snap = await ref.get();
     if (!snap.exists) {
       return NextResponse.json({ error: "Contact not found" }, { status: 404 });
     }
 
+    await removeContactEventsAndReminders(db, accountId, cid);
     await ref.delete();
     return NextResponse.json({ ok: true });
   } catch (e) {
