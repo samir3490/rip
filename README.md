@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RIP — Relationship Intelligence Platform
 
-## Getting Started
+Personal CRM for individuals, families, business owners, and NGOs.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 + TypeScript + Tailwind 4
+- Firebase Auth + Firestore (`agrasen-technologies`, dedicated RIP web app)
+- Vercel deployment
+
+## Setup
+
+1. Copy `.env.example` to `.env.local` and fill in Firebase config from the **RIP** web app in Firebase Console
+2. Enable **Email/Password** and **Google** auth providers
+3. Deploy Firestore rules from `../firebase-agrasen/firestore.rules`
+4. Run:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+5. Open [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Phase 1 features (current)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Google + email authentication
+- Workspace creation (Personal, Business, NGO modes enabled)
+- Full contact CRUD with relationship types
+- Contact search and filters
+- Interaction logging
+- Dashboard with stats
+- Free plan contact limit (100)
 
-## Learn More
+## Project structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/
+├── app/
+│   ├── (app)/          # Authenticated pages
+│   ├── api/accounts/   # REST API
+│   └── login, signup, onboarding
+├── components/
+└── lib/
+    ├── types/          # Firestore schema types
+    ├── firebase/       # Client + Admin SDK
+    └── gifts/          # Amazon.in search URL helper
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See `docs/DEPLOYMENT.md` and `docs/SCHEMA.md` for more detail.
